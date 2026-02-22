@@ -2,7 +2,7 @@ from dotenv import load_dotenv
 from pydantic import BaseModel
 from langchain_anthropic import ChatAnthropic
 from langchain.agents import create_agent
-from tools import search_tool, save_tool, save_to_txt
+from tools import search_tool, save_tool, save_to_md
 
 load_dotenv()
 
@@ -54,4 +54,4 @@ response = agent.invoke(
 )
 result = response["structured_response"]
 print(result)
-save_to_txt(str(result))
+save_to_md(result)
