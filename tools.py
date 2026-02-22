@@ -1,7 +1,15 @@
 from datetime import datetime
+from ddgs.http_client import HttpClient
 from langchain_community.tools import DuckDuckGoSearchRun
 from langchain_core.tools import Tool
 
+# Fix ddgs/primp version mismatch: restrict to profiles primp actually supports
+HttpClient._impersonates = (
+    "chrome_144", "chrome_145",
+    "edge_144", "edge_145",
+    "safari_18.5", "safari_26",
+    "firefox_140", "firefox_146",
+)
 search_tool = DuckDuckGoSearchRun()
 
 
