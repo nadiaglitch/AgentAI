@@ -1,8 +1,9 @@
 import os
 from datetime import datetime
+from pydantic import BaseModel, Field
 from ddgs.http_client import HttpClient
 from langchain_community.tools import DuckDuckGoSearchRun
-from langchain_core.tools import Tool
+from langchain_core.tools import StructuredTool
 
 OUTPUT_DIR = "outputs"
 
@@ -16,22 +17,29 @@ HttpClient._impersonates = (
 search_tool = DuckDuckGoSearchRun()
 
 
-def save_to_md(data):
+class SaveInput(BaseModel):
+    topic: str = Field(description="The topic of the research")
+    summary: str = Field(description="The summary of the research")
+    sources: list[str] = Field(description="List of sources used")
+    tools_used: list[str] = Field(description="List of tools used")
+
+
+def save_to_md(topic: str, summary: str, sources: list[str], tools_used: list[str]):
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     file_timestamp = datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
     filename = os.path.join(OUTPUT_DIR, f"{file_timestamp}.md")
-    sources = "\n".join(f"- {s}" for s in data.sources)
-    tools = ", ".join(data.tools_used)
+    sources_fmt = "\n".join(f"- {s}" for s in sources)
+    tools_fmt = ", ".join(tools_used)
     formatted_text = (
-        f"# {data.topic}\n\n"
+        f"# {topic}\n\n"
         f"*Generated: {timestamp}*\n\n"
         f"## Summary\n\n"
-        f"{data.summary}\n\n"
+        f"{summary}\n\n"
         f"## Sources\n\n"
-        f"{sources}\n\n"
+        f"{sources_fmt}\n\n"
         f"## Tools Used\n\n"
-        f"{tools}\n"
+        f"{tools_fmt}\n"
     )
 
     with open(filename, "w", encoding="utf-8") as f:
@@ -40,8 +48,9 @@ def save_to_md(data):
     return f"Data successfully saved to {filename}"
 
 
-save_tool = Tool(
+save_tool = StructuredTool.from_function(
+    func=save_to_md,
     name="save_text_to_file",
-    func=lambda data: save_to_md(data),
-    description="Saves response to a markdown file.",
+    description="Saves research response to a markdown file.",
+    args_schema=SaveInput,
 )

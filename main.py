@@ -54,4 +54,4 @@ response = agent.invoke(
 )
 result = response["structured_response"]
 print(result)
-save_to_md(result)
+save_to_md(**result.model_dump())
